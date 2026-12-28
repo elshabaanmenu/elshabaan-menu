@@ -246,6 +246,53 @@
   .stepper button:active{background:#dcefd2}
   .stepper-qty{min-width:30px;text-align:center;font-weight:900;font-size:16.5px;color:var(--green-900)}
 
+  /* ---------- Offers ---------- */
+  .offers-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  .offer-card{
+    flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px;
+    background:
+      radial-gradient(360px 220px at 104% -20%, rgba(245,130,32,.35), transparent 62%),
+      linear-gradient(135deg,var(--green-800) 0%,var(--green-950) 100%);
+    border:2px solid var(--orange);color:#fff;padding:22px;
+    box-shadow:0 16px 36px rgba(4,51,29,.28);
+  }
+  .offer-card:hover{border-color:var(--orange);box-shadow:0 20px 42px rgba(4,51,29,.34)}
+  .offer-main{display:flex;align-items:flex-start;gap:16px;flex:1 1 340px;min-width:0}
+  .offer-icon{
+    flex:none;width:64px;height:64px;border-radius:18px;
+    display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;
+    background:rgba(245,130,32,.22);border:1px solid rgba(245,130,32,.55);
+  }
+  .offer-info{flex:1;min-width:0}
+  .offer-info .badges{margin:0 0 7px}
+  .badge-offer{background:var(--orange);font-size:13px;padding:6px 13px}
+  .offer-info .item-name{color:#fff;font-size:clamp(19px,4.5vw,24px)}
+  .offer-components{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    margin:11px 0 0;padding:0;list-style:none;
+  }
+  .offer-components li{
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);
+    color:#eaf6ee;font-weight:800;font-size:15px;line-height:1.35;
+    padding:6px 13px;border-radius:999px;
+  }
+  .offer-components li.offer-plus{
+    background:none;border:0;padding:0;
+    font-weight:900;font-size:19px;color:var(--orange);
+  }
+  .offer-side{display:flex;flex-direction:column;align-items:center;gap:10px;flex:none}
+  .offer-card .item-price{color:#ffb066;font-size:30px;line-height:1.15;text-align:center}
+  .offer-card .item-price small{color:#cfe8d8}
+  .offer-price-note{display:block;font-size:13px;font-weight:800;color:#cfe8d8}
+  .offer-card .add-btn{
+    background:var(--orange);box-shadow:0 9px 20px rgba(245,130,32,.38);
+    min-height:48px;padding:10px 28px;font-size:16.5px;
+  }
+  .offer-card .add-btn:hover{background:var(--orange-dark)}
+  .cart-item-detail{
+    grid-column:1/-1;color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.5;
+  }
+
   /* ---------- Sticky chips ---------- */
   .chips-bar{
     position:sticky;top:var(--header-h);z-index:50;
@@ -488,6 +535,11 @@
     .cat-card .cat-icon{font-size:37px}
     .featured-grid{grid-template-columns:1fr}
     .items-grid{grid-template-columns:1fr}
+    .offer-card{padding:18px;gap:14px}
+    .offer-main{gap:13px}
+    .offer-icon{width:54px;height:54px;font-size:29px;border-radius:15px}
+    .offer-side{flex-direction:row;justify-content:space-between;width:100%}
+    .offer-card .item-price{text-align:start}
     .foot-contacts{grid-template-columns:1fr}
     .area-options{grid-template-columns:1fr}
     .chip{font-size:13px;min-height:38px}
@@ -574,6 +626,14 @@
     <span class="section-sub">دوس على أي فئة عشان تروح لأصنافها</span>
   </div>
   <div class="cat-grid" id="catGrid"></div>
+</section>
+
+<section class="section wrap" id="offersSection" aria-label="العروض">
+  <div class="section-head">
+    <h2>العروض</h2>
+    <span class="section-sub">اطلب العرض كله بسعر واحد من هنا</span>
+  </div>
+  <div class="offers-grid" id="offersGrid"></div>
 </section>
 
 <section class="section wrap home-only" aria-label="اختيارات مميزة">
@@ -746,7 +806,7 @@ var MENU = [
   ]},
   { id:"sweet", name:"الحلو", icon:"🍯", items:[
     ["حلاوة سادة",12],["مربى سادة",12],["حلاوة قشطة",17],["حلو مشكل",21],
-    ["مربى قشطة",17],["شيكولاتة شامي",16],["شيكولاتة رول",16]
+    ["مربى قشطة",17],["شيكولاتة شامي",16],["شيكولاتة رول",20],["تورتيلا نوتيلا",20,1]
   ]}
 ];
 var FEATURED = [
@@ -920,6 +980,113 @@ MENU.forEach(function(cat){
   sectionEls[cat.id] = section;
 });
 
+/* ---------- Offers (bundles, priced as one line) ---------- */
+var OFFERS = [
+  {
+    id: "offer-farm-chocolate",
+    name: "عرض فارم رومي موتزاريلا + شيكولاتة رول",
+    price: 50,
+    icon: "🎁",
+    cat: "العروض",
+    catId: "offers",
+    components: ["فارم رومي موتزاريلا", "شيكولاتة رول"],
+    detail: "1 × فارم رومي موتزاريلا + 1 × شيكولاتة رول",
+    unitLabel: "للعرض",
+    searchAliases: "عرض عروض موتزريلا موزاريلا شيكولاته"
+  }
+];
+var offersSection = document.getElementById("offersSection");
+var offersGrid = document.getElementById("offersGrid");
+
+function makeOfferCard(item){
+  var card = document.createElement("article");
+  card.className = "item-card offer-card";
+
+  var main = document.createElement("div");
+  main.className = "offer-main";
+
+  var icon = document.createElement("span");
+  icon.className = "offer-icon";
+  icon.setAttribute("aria-hidden","true");
+  icon.textContent = item.icon;
+  main.appendChild(icon);
+
+  var info = document.createElement("div");
+  info.className = "offer-info";
+
+  var badges = document.createElement("div");
+  badges.className = "badges";
+  var badge = document.createElement("span");
+  badge.className = "badge badge-offer";
+  badge.textContent = "🎁 عرض";
+  badges.appendChild(badge);
+  info.appendChild(badges);
+
+  var name = document.createElement("div");
+  name.className = "item-name";
+  name.textContent = item.name;
+  info.appendChild(name);
+
+  var list = document.createElement("ul");
+  list.className = "offer-components";
+  list.setAttribute("aria-label", "مكونات العرض: " + item.detail);
+  item.components.forEach(function(comp, idx){
+    if (idx > 0){
+      var plus = document.createElement("li");
+      plus.className = "offer-plus";
+      plus.setAttribute("aria-hidden","true");
+      plus.textContent = "+";
+      list.appendChild(plus);
+    }
+    var li = document.createElement("li");
+    li.textContent = "1 × " + comp;
+    list.appendChild(li);
+  });
+  info.appendChild(list);
+  main.appendChild(info);
+  card.appendChild(main);
+
+  var side = document.createElement("div");
+  side.className = "offer-side";
+  var price = document.createElement("span");
+  price.className = "item-price";
+  price.innerHTML = item.price + " <small>جنيه</small>" +
+    '<span class="offer-price-note">للعرض كله</span>';
+  side.appendChild(price);
+  var action = document.createElement("span");
+  action.className = "item-action";
+  side.appendChild(action);
+  card.appendChild(side);
+
+  item.actions.push(action);
+  return card;
+}
+
+OFFERS.forEach(function(offer){
+  var item = {
+    id: offer.id,
+    name: offer.name,
+    price: offer.price,
+    isNew: false,
+    cat: offer.cat,
+    catId: offer.catId,
+    icon: offer.icon,
+    components: offer.components,
+    detail: offer.detail,
+    unitLabel: offer.unitLabel,
+    actions: []
+  };
+  itemById[item.id] = item;
+  itemByName[item.name] = item;
+  var card = makeOfferCard(item);
+  card.dataset.search = normalize(
+    offer.searchAliases + " " + item.name + " " + item.components.join(" ") + " " + item.cat
+  );
+  offersGrid.appendChild(card);
+  /* unshift so the offer is listed first in the cart */
+  itemEls.unshift({ card: card, catId: item.catId, id: item.id });
+});
+
 FEATURED.forEach(function(name){
   var item = itemByName[name];
   if (item) featuredGrid.appendChild(makeItemCard(item, true));
@@ -1032,6 +1199,7 @@ function updateCheckoutLink(){
   var lines = ["طلب جديد من منيو الشبعان", "", "الأصناف:"];
   t.entries.forEach(function(e){
     lines.push("• " + e.item.name + " × " + e.qty + " = " + e.line + " جنيه");
+    if (e.item.detail) lines.push("   (" + e.item.detail + ")");
   });
   lines.push("");
   lines.push("المجموع الفرعي: " + t.subtotal + " جنيه");
@@ -1107,10 +1275,16 @@ function renderCart(popBadge){
     lineTotal.className = "cart-item-total";
     lineTotal.textContent = e.line + " جنيه";
     row.appendChild(lineTotal);
+    if (e.item.detail){
+      var detail = document.createElement("div");
+      detail.className = "cart-item-detail";
+      detail.textContent = e.item.detail;
+      row.appendChild(detail);
+    }
     var meta = document.createElement("div");
     meta.className = "cart-item-meta";
     var unit = document.createElement("span");
-    unit.textContent = e.item.price + " جنيه للواحد";
+    unit.textContent = e.item.price + " جنيه " + (e.item.unitLabel || "للواحد");
     meta.appendChild(unit);
     var remove = document.createElement("button");
     remove.type = "button";
@@ -1231,6 +1405,7 @@ function applySearch(){
   if (!q){
     itemEls.forEach(function(x){ x.card.style.display = ""; });
     MENU.forEach(function(c){ sectionEls[c.id].style.display = ""; });
+    offersSection.style.display = "";
     note.className = "result-note";
     note.textContent = "";
     empty.className = "empty";
@@ -1246,6 +1421,7 @@ function applySearch(){
   MENU.forEach(function(c){
     sectionEls[c.id].style.display = perCat[c.id] ? "" : "none";
   });
+  offersSection.style.display = perCat["offers"] ? "" : "none";
   if (visible > 0){
     note.className = "result-note show";
     note.innerHTML = "لقينا <b>" + visible + "</b> صنف مطابق لبحثك";
