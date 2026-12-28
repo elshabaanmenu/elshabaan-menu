@@ -1203,30 +1203,29 @@ function updateCheckoutLink(){
     cartCheckout.setAttribute("aria-disabled", "true");
     return;
   }
-  var lines = ["طلب جديد من منيو الشبعان", "", "الأصناف:"];
-  t.entries.forEach(function(e){
-    lines.push("• " + e.item.name + " × " + e.qty + " = " + e.line + " جنيه");
+  var sep = "━━━━━━━━━━";
+  var lines = ["🧾 *طلب جديد من منيو الشبعان*", sep, "*الأصناف:*"];
+  t.entries.forEach(function(e, idx){
+    lines.push((idx + 1) + ") " + e.qty + " × " + e.item.name + " = " + e.line + " جنيه");
     if (e.item.detail) lines.push("   (" + e.item.detail + ")");
   });
-  lines.push("");
-  lines.push("المجموع الفرعي: " + t.subtotal + " جنيه");
+  lines.push(sep);
+  lines.push("💰 *حساب الأصناف:* " + t.subtotal + " جنيه");
   if (deliveryArea === "inside"){
-    lines.push("منطقة التوصيل: داخل ميت غمر");
-    lines.push("رسوم التوصيل: " + DELIVERY_FEE_INSIDE + " جنيه");
-    lines.push("الإجمالي: " + t.grand + " جنيه");
+    lines.push("🛵 *التوصيل:* داخل ميت غمر — " + DELIVERY_FEE_INSIDE + " جنيه");
+    lines.push("✅ *الإجمالي:* " + t.grand + " جنيه");
   } else {
-    lines.push("منطقة التوصيل: خارج ميت غمر");
-    lines.push("رسوم التوصيل: المطعم هيبلغ الزبون برسوم التوصيل");
-    lines.push("الإجمالي (من غير رسوم التوصيل): " + t.grand + " جنيه");
+    lines.push("🛵 *التوصيل:* خارج ميت غمر — المطعم هيبلغ العميل برسوم التوصيل");
+    lines.push("✅ *الإجمالي (من غير رسوم التوصيل):* " + t.grand + " جنيه");
   }
   var name = custName.value.trim();
   var address = custAddress.value.trim();
   var notes = custNotes.value.trim();
   if (name || address || notes){
-    lines.push("");
-    if (name) lines.push("الاسم: " + name);
-    if (address) lines.push("عنوان التوصيل: " + address);
-    if (notes) lines.push("ملاحظات: " + notes);
+    lines.push(sep);
+    if (name) lines.push("👤 *الاسم:* " + name);
+    if (address) lines.push("📍 *العنوان:* " + address);
+    if (notes) lines.push("📝 *ملحوظات:* " + notes);
   }
   cartCheckout.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
   cartCheckout.classList.remove("disabled");
