@@ -1251,8 +1251,8 @@ function updateCheckoutLink(){
   var lines = ["🧾 *طلب جديد — مطعم الشبعان*", sep, "🛒 *الأصناف:*", ""];
   t.entries.forEach(function(e, idx){
     lines.push("*" + (idx + 1) + ") " + e.item.name + "*");
-    if (e.item.detail) lines.push("   📦 " + e.item.detail);
-    lines.push("   الكمية: " + e.qty + " × " + e.item.price + " جنيه = *" + e.line + " جنيه*");
+    if (e.item.components) lines.push("   مكونات العرض: " + e.item.components.join(" + "));
+    lines.push("   العدد: " + e.qty + " — السعر: *" + e.line + " جنيه*");
     lines.push("");
   });
   lines.push(sep);
