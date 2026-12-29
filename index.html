@@ -1369,13 +1369,6 @@ function renderCart(popBadge){
   if (t.discount > 0) document.getElementById("sumDiscount").textContent = "-" + t.discount + " جنيه";
   var rBlock = document.getElementById("rouletteBlock");
   if (rBlock) rBlock.hidden = !(t.subtotal >= ROULETTE_MIN);
-  if (t.count === 0 && roulettePrize){
-    roulettePrize = null;
-    var rBtn = document.getElementById("rouletteSpin");
-    var rRes = document.getElementById("rouletteResult");
-    if (rBtn){ rBtn.disabled = false; rBtn.textContent = "لف الروليت 🎡"; }
-    if (rRes){ rRes.hidden = true; rRes.innerHTML = ""; }
-  }
 
   cartItemsEl.innerHTML = "";
   t.entries.forEach(function(e){
@@ -1461,7 +1454,17 @@ Array.prototype.forEach.call(document.querySelectorAll("input[name='deliveryArea
 });
 cartForm.addEventListener("submit", function(e){ e.preventDefault(); });
 cartCheckout.addEventListener("click", function(e){
-  if (cartTotals().count === 0) e.preventDefault();
+  if (cartTotals().count === 0){ e.preventDefault(); return; }
+  /* order sent: roulette resets for the next order */
+  setTimeout(function(){
+    roulettePrize = null;
+    try { localStorage.removeItem("elshabaan-roulette-prize"); } catch(err){}
+    var rBtn = document.getElementById("rouletteSpin");
+    var rRes = document.getElementById("rouletteResult");
+    if (rBtn){ rBtn.disabled = false; rBtn.textContent = "لف الروليت 🎡"; }
+    if (rRes){ rRes.hidden = true; rRes.innerHTML = ""; }
+    renderCart(false);
+  }, 600);
 });
 
 /* Drawer open/close */
@@ -1681,6 +1684,14 @@ if (popupItem){
     spinBtn.textContent = "لفيت في الأوردر ده ✓";
     sub.textContent = "جائزتك هتتطبق على الطلب ده";
   }
+  try {
+    var savedPrize = JSON.parse(localStorage.getItem("elshabaan-roulette-prize") || "null");
+    if (savedPrize && savedPrize.type){
+      roulettePrize = savedPrize;
+      showPrize();
+      renderCart(false);
+    }
+  } catch(e){}
   var spinning = false;
   spinBtn.addEventListener("click", function(){
     if (spinning || roulettePrize) return;
@@ -1707,6 +1718,7 @@ if (popupItem){
       spinning = false;
       var code = "SHB-" + Math.random().toString(36).slice(2, 6).toUpperCase();
       roulettePrize = { type: seg.type, label: seg.label, code: code };
+      try { localStorage.setItem("elshabaan-roulette-prize", JSON.stringify(roulettePrize)); } catch(e){}
       showPrize();
       renderCart(false);
     }, 4400);
