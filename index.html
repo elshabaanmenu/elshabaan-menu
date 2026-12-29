@@ -1691,11 +1691,11 @@ if (popupItem){
     spinBtn.disabled = true;
     spinBtn.textContent = "بتلف... 🎡";
     var r = Math.random() * 100, type;
-    if (r < 35) type = "none";
-    else if (r < 60) type = "discount5";
-    else if (r < 75) type = "points";
-    else if (r < 85) type = "discount10";
-    else if (r < 95) type = "freeDelivery";
+    if (r < 10) type = "none";
+    else if (r < 45) type = "discount5";
+    else if (r < 65) type = "points";
+    else if (r < 80) type = "discount10";
+    else if (r < 92) type = "freeDelivery";
     else type = "sandwich";
     var candidates = [];
     SEGMENTS.forEach(function(seg, i){ if (seg.type === type) candidates.push(i); });
