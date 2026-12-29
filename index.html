@@ -1253,9 +1253,8 @@ function updateCheckoutLink(){
   var timeStr = now.toLocaleTimeString("ar-EG-u-nu-latn", { hour:"numeric", minute:"2-digit" });
   var lines = ["🧾 *فاتورة طلب*", "*مطعم الشبعان*", "📅 " + dateStr + " — " + timeStr, sep, ""];
   t.entries.forEach(function(e, idx){
-    lines.push("*" + (idx + 1) + ") " + e.item.name + "*");
-    if (e.item.components) lines.push("   " + e.item.components.join(" + "));
-    lines.push("   العدد: " + e.qty + " .......... *" + e.line + " جنيه*");
+    lines.push("*" + (idx + 1) + ") " + e.item.name + " — " + e.line + " جنيه*");
+    lines.push("   العدد: " + e.qty);
     lines.push("");
   });
   lines.push(sep);
