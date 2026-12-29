@@ -1369,6 +1369,13 @@ function renderCart(popBadge){
   if (t.discount > 0) document.getElementById("sumDiscount").textContent = "-" + t.discount + " جنيه";
   var rBlock = document.getElementById("rouletteBlock");
   if (rBlock) rBlock.hidden = !(t.subtotal >= ROULETTE_MIN);
+  if (t.count === 0 && roulettePrize){
+    roulettePrize = null;
+    var rBtn = document.getElementById("rouletteSpin");
+    var rRes = document.getElementById("rouletteResult");
+    if (rBtn){ rBtn.disabled = false; rBtn.textContent = "لف الروليت 🎡"; }
+    if (rRes){ rRes.hidden = true; rRes.innerHTML = ""; }
+  }
 
   cartItemsEl.innerHTML = "";
   t.entries.forEach(function(e){
@@ -1671,17 +1678,9 @@ if (popupItem){
         "<br/><small>الكود هيتبعت مع طلبك على الواتساب</small>";
     }
     spinBtn.disabled = true;
-    spinBtn.textContent = "لفيت النهاردة ✓";
+    spinBtn.textContent = "لفيت في الأوردر ده ✓";
     sub.textContent = "جائزتك هتتطبق على الطلب ده";
   }
-  try {
-    var saved = JSON.parse(localStorage.getItem("elshabaan-roulette") || "null");
-    if (saved && saved.date === todayKey() && saved.prize){
-      roulettePrize = saved.prize;
-      showPrize();
-      renderCart(false);
-    }
-  } catch(e){}
   var spinning = false;
   spinBtn.addEventListener("click", function(){
     if (spinning || roulettePrize) return;
@@ -1708,7 +1707,6 @@ if (popupItem){
       spinning = false;
       var code = "SHB-" + Math.random().toString(36).slice(2, 6).toUpperCase();
       roulettePrize = { type: seg.type, label: seg.label, code: code };
-      try { localStorage.setItem("elshabaan-roulette", JSON.stringify({ date: todayKey(), prize: roulettePrize })); } catch(e){}
       showPrize();
       renderCart(false);
     }, 4400);
