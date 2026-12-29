@@ -588,6 +588,23 @@
   .confetti-bit{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:confetti-fall 1.1s ease-out forwards}
   @keyframes confetti-fall{to{transform:translate(var(--dx),190px) rotate(560deg);opacity:0}}
   @media (prefers-reduced-motion:reduce){.offer-popup,.offer-popup-badge,.offer-popup-icons .ic,.offer-popup-action .add-btn{animation:none}}
+
+  /* ---------- Roulette ---------- */
+  .roulette-block{text-align:center;background:linear-gradient(160deg,#fff7ec,#ffe9d2);border:2px dashed var(--orange);border-radius:20px;padding:18px 14px}
+  .roulette-block[hidden]{display:none}
+  .roulette-title{font-weight:900;font-size:19px;color:var(--green-900);margin:0 0 4px}
+  .roulette-sub{color:var(--muted);font-weight:700;font-size:14px;margin:0 0 14px}
+  .roulette-wrap{position:relative;width:224px;height:224px;margin:0 auto}
+  .roulette-pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;font-size:26px;color:var(--orange-dark);text-shadow:0 2px 4px rgba(0,0,0,.25)}
+  .roulette-wheel{position:absolute;inset:0;border-radius:50%;border:8px solid var(--green-900);box-shadow:0 16px 34px rgba(4,51,29,.35);background:conic-gradient(#0b6b3a 0 45deg,#f27405 45deg 90deg,#fff3df 90deg 135deg,#0b6b3a 135deg 180deg,#f27405 180deg 225deg,#fff3df 225deg 270deg,#0b6b3a 270deg 315deg,#f27405 315deg 360deg);transition:transform 4.2s cubic-bezier(.12,.8,.08,1)}
+  .roulette-label{position:absolute;top:50%;left:50%;width:74px;margin:-9px 0 0 -37px;text-align:center;font-size:11.5px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:none}
+  .roulette-label.dark{color:var(--green-900);text-shadow:none}
+  .roulette-hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;width:58px;height:58px;border-radius:50%;background:#fff;border:4px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:26px}
+  .roulette-spin{margin-top:16px;background:var(--orange);color:#fff;border:0;border-radius:16px;padding:14px 34px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 12px 26px rgba(242,116,5,.4)}
+  .roulette-spin:disabled{opacity:.55;cursor:default;box-shadow:none}
+  .roulette-result{margin-top:14px;font-weight:900;font-size:17px;color:var(--green-900)}
+  .roulette-result[hidden]{display:none}
+  .roulette-code{display:inline-block;margin-top:6px;background:var(--green-900);color:#fff;border-radius:10px;padding:5px 16px;letter-spacing:1px}
 </style>
 </head>
 <body>
@@ -788,6 +805,18 @@
         </div>
       </div>
 
+      
+      <div class="cart-block roulette-block" id="rouletteBlock" hidden>
+        <p class="roulette-title">🎡 روليت الشبعان</p>
+        <p class="roulette-sub" id="rouletteSub">طلبك عدى 70 جنيه! لف الروليت واكسب جائزة مع طلبك</p>
+        <div class="roulette-wrap">
+          <div class="roulette-pointer">▼</div>
+          <div class="roulette-wheel" id="rouletteWheel"></div>
+          <div class="roulette-hub">🎁</div>
+        </div>
+        <button type="button" class="roulette-spin" id="rouletteSpin">لف الروليت 🎡</button>
+        <div class="roulette-result" id="rouletteResult" hidden></div>
+      </div>
       <form class="cart-block cart-form" id="cartForm">
         <label for="custName">الاسم <span>(اختياري)</span></label>
         <input id="custName" type="text" autocomplete="name" placeholder="اسمك" />
@@ -800,6 +829,7 @@
     <div class="cart-foot" id="cartFoot">
       <div class="sum-row"><span>المجموع الفرعي</span><span id="sumSubtotal">0 جنيه</span></div>
       <div class="sum-row"><span>رسوم التوصيل</span><span id="sumDelivery">15 جنيه</span></div>
+      <div class="sum-row" id="sumDiscountRow" hidden><span>خصم الروليت 🎡</span><span id="sumDiscount">0 جنيه</span></div>
       <div class="sum-row sum-total"><span>الإجمالي</span><strong id="sumGrand">0 جنيه</strong></div>
       <a class="cart-checkout disabled" id="cartCheckout" href="https://wa.me/201234518808" target="_blank" rel="noopener" aria-disabled="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.87 1.22 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2-1.41.25-.7.25-1.29.18-1.41-.08-.13-.28-.2-.57-.35ZM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26C2.16 6.44 6.6 2 12.06 2c2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.9-9.89 9.9Zm8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.41Z"/></svg>
@@ -890,6 +920,8 @@ function countLabel(n){
 
 var cart = {};
 var deliveryArea = "inside";
+var ROULETTE_MIN = 70;
+var roulettePrize = null; /* {type,label,code} */
 var itemById = {};
 var itemByName = {};
 var itemEls = [];
@@ -1235,8 +1267,14 @@ function cartTotals(){
   var entries = cartEntries();
   var count = 0, subtotal = 0;
   entries.forEach(function(e){ count += e.qty; subtotal += e.line; });
+  var prizeActive = !!(roulettePrize && subtotal >= ROULETTE_MIN);
   var fee = (count > 0 && deliveryArea === "inside") ? DELIVERY_FEE_INSIDE : 0;
-  return { entries:entries, count:count, subtotal:subtotal, fee:fee, grand:subtotal + fee };
+  if (prizeActive && roulettePrize.type === "freeDelivery") fee = 0;
+  var discount = 0;
+  if (prizeActive && roulettePrize.type === "discount5") discount = 5;
+  if (prizeActive && roulettePrize.type === "discount10") discount = 10;
+  return { entries:entries, count:count, subtotal:subtotal, fee:fee, discount:discount,
+           prizeActive:prizeActive, grand:Math.max(0, subtotal + fee - discount) };
 }
 
 function updateCheckoutLink(){
@@ -1259,7 +1297,9 @@ function updateCheckoutLink(){
   });
   lines.push(sep);
   lines.push("حساب الأصناف .......... " + t.subtotal + " جنيه");
-  if (deliveryArea === "inside"){
+  if (t.prizeActive && roulettePrize.type === "freeDelivery" && deliveryArea === "inside"){
+    lines.push("التوصيل داخل ميت غمر .......... مجاني 🎡");
+  } else if (deliveryArea === "inside"){
     lines.push("التوصيل داخل ميت غمر .......... " + DELIVERY_FEE_INSIDE + " جنيه");
     lines.push(sep);
     lines.push("💰 *الإجمالي .......... " + t.grand + " جنيه*");
@@ -1267,6 +1307,12 @@ function updateCheckoutLink(){
     lines.push("التوصيل خارج ميت غمر .......... المطعم هيبلغ العميل بالرسوم");
     lines.push(sep);
     lines.push("💰 *الإجمالي من غير رسوم التوصيل .......... " + t.grand + " جنيه*");
+  }
+  if (t.discount > 0) lines.splice(lines.length - 2, 0, "خصم الروليت 🎡 .......... -" + t.discount + " جنيه");
+  if (t.prizeActive){
+    lines.push(sep);
+    lines.push("🎡 جائزة الروليت: " + roulettePrize.label);
+    lines.push("كود الجائزة: " + roulettePrize.code);
   }
   var name = custName.value.trim();
   var address = custAddress.value.trim();
@@ -1318,6 +1364,11 @@ function renderCart(popBadge){
     sumDelivery.className = "sum-fee-note";
   }
   sumGrand.textContent = t.grand + " جنيه";
+  var discRow = document.getElementById("sumDiscountRow");
+  discRow.hidden = !(t.discount > 0);
+  if (t.discount > 0) document.getElementById("sumDiscount").textContent = "-" + t.discount + " جنيه";
+  var rBlock = document.getElementById("rouletteBlock");
+  if (rBlock) rBlock.hidden = !(t.subtotal >= ROULETTE_MIN);
 
   cartItemsEl.innerHTML = "";
   t.entries.forEach(function(e){
@@ -1580,6 +1631,89 @@ if (popupItem){
     document.getElementById("offerPopupClose").focus();
   }, 650);
 }
+
+/* ---------- Roulette (orders from 70 EGP) ---------- */
+(function(){
+  var wheel = document.getElementById("rouletteWheel");
+  var spinBtn = document.getElementById("rouletteSpin");
+  var result = document.getElementById("rouletteResult");
+  var sub = document.getElementById("rouletteSub");
+  if (!wheel) return;
+  var SEGMENTS = [
+    { type:"freeDelivery", label:"توصيل مجاني", short:"توصيل مجاني" },
+    { type:"discount5", label:"خصم 5 جنيه", short:"خصم 5" },
+    { type:"none", label:"حظ أوفر المرة الجاية", short:"حظ أوفر", dark:true },
+    { type:"points", label:"50 نقطة", short:"50 نقطة" },
+    { type:"sandwich", label:"ساندوتش فول هدية", short:"ساندوتش هدية" },
+    { type:"discount10", label:"خصم 10 جنيه", short:"خصم 10", dark:true },
+    { type:"none", label:"حظ أوفر المرة الجاية", short:"حظ أوفر" },
+    { type:"discount5", label:"خصم 5 جنيه", short:"خصم 5" }
+  ];
+  SEGMENTS.forEach(function(seg, i){
+    var el = document.createElement("span");
+    el.className = "roulette-label" + (seg.dark ? " dark" : "");
+    el.textContent = seg.short;
+    el.style.transform = "rotate(" + (i * 45 + 22.5) + "deg) translateY(-82px)";
+    wheel.appendChild(el);
+  });
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+  }
+  function showPrize(){
+    if (!roulettePrize) return;
+    result.hidden = false;
+    if (roulettePrize.type === "none"){
+      result.innerHTML = "حظ أوفر المرة الجاية 🍀";
+    } else {
+      result.innerHTML = "🎉 مبروك! كسبت: " + roulettePrize.label +
+        '<br/><span class="roulette-code">' + roulettePrize.code + "</span>" +
+        "<br/><small>الكود هيتبعت مع طلبك على الواتساب</small>";
+    }
+    spinBtn.disabled = true;
+    spinBtn.textContent = "لفيت النهاردة ✓";
+    sub.textContent = "جائزتك هتتطبق على الطلب ده";
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem("elshabaan-roulette") || "null");
+    if (saved && saved.date === todayKey() && saved.prize){
+      roulettePrize = saved.prize;
+      showPrize();
+      renderCart(false);
+    }
+  } catch(e){}
+  var spinning = false;
+  spinBtn.addEventListener("click", function(){
+    if (spinning || roulettePrize) return;
+    var t = cartTotals();
+    if (t.subtotal < ROULETTE_MIN) return;
+    spinning = true;
+    spinBtn.disabled = true;
+    spinBtn.textContent = "بتلف... 🎡";
+    var r = Math.random() * 100, type;
+    if (r < 35) type = "none";
+    else if (r < 60) type = "discount5";
+    else if (r < 75) type = "points";
+    else if (r < 85) type = "discount10";
+    else if (r < 95) type = "freeDelivery";
+    else type = "sandwich";
+    var candidates = [];
+    SEGMENTS.forEach(function(seg, i){ if (seg.type === type) candidates.push(i); });
+    var idx = candidates[Math.floor(Math.random() * candidates.length)];
+    var seg = SEGMENTS[idx];
+    var jitter = Math.random() * 24 - 12;
+    var rotation = 360 * 6 - (idx * 45 + 22.5) + jitter;
+    wheel.style.transform = "rotate(" + rotation + "deg)";
+    setTimeout(function(){
+      spinning = false;
+      var code = "SHB-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      roulettePrize = { type: seg.type, label: seg.label, code: code };
+      try { localStorage.setItem("elshabaan-roulette", JSON.stringify({ date: todayKey(), prize: roulettePrize })); } catch(e){}
+      showPrize();
+      renderCart(false);
+    }, 4400);
+  });
+})();
 </script>
 </body>
 </html>
