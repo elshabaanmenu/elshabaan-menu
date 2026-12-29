@@ -1248,31 +1248,35 @@ function updateCheckoutLink(){
     return;
   }
   var sep = "━━━━━━━━━━━━━━";
-  var lines = ["🧾 *فاتورة طلب — مطعم الشبعان*", sep, "*الصنف — العدد — السعر*", ""];
+  var now = new Date();
+  var dateStr = now.toLocaleDateString("ar-EG-u-nu-latn", { day:"numeric", month:"numeric", year:"numeric" });
+  var timeStr = now.toLocaleTimeString("ar-EG-u-nu-latn", { hour:"numeric", minute:"2-digit" });
+  var lines = ["🧾 *فاتورة طلب*", "*مطعم الشبعان*", "📅 " + dateStr + " — " + timeStr, sep, ""];
   t.entries.forEach(function(e, idx){
-    lines.push((idx + 1) + ") " + e.item.name + " — " + e.qty + " — *" + e.line + " جنيه*");
-    if (e.item.components) lines.push("   (" + e.item.components.join(" + ") + ")");
+    lines.push("*" + (idx + 1) + ") " + e.item.name + "*");
+    if (e.item.components) lines.push("   " + e.item.components.join(" + "));
+    lines.push("   العدد: " + e.qty + " .......... *" + e.line + " جنيه*");
+    lines.push("");
   });
-  lines.push("");
   lines.push(sep);
-  lines.push("حساب الأصناف: " + t.subtotal + " جنيه");
+  lines.push("حساب الأصناف .......... " + t.subtotal + " جنيه");
   if (deliveryArea === "inside"){
-    lines.push("التوصيل داخل ميت غمر: " + DELIVERY_FEE_INSIDE + " جنيه");
+    lines.push("التوصيل داخل ميت غمر .......... " + DELIVERY_FEE_INSIDE + " جنيه");
     lines.push(sep);
-    lines.push("✅ *الإجمالي: " + t.grand + " جنيه*");
+    lines.push("💰 *الإجمالي .......... " + t.grand + " جنيه*");
   } else {
-    lines.push("التوصيل خارج ميت غمر: المطعم هيبلغ العميل بالرسوم");
+    lines.push("التوصيل خارج ميت غمر .......... المطعم هيبلغ العميل بالرسوم");
     lines.push(sep);
-    lines.push("✅ *الإجمالي من غير رسوم التوصيل: " + t.grand + " جنيه*");
+    lines.push("💰 *الإجمالي من غير رسوم التوصيل .......... " + t.grand + " جنيه*");
   }
   var name = custName.value.trim();
   var address = custAddress.value.trim();
   var notes = custNotes.value.trim();
   if (name || address || notes){
     lines.push(sep);
-    if (name) lines.push("الاسم: " + name);
-    if (address) lines.push("العنوان: " + address);
-    if (notes) lines.push("ملحوظات: " + notes);
+    if (name) lines.push("👤 الاسم: " + name);
+    if (address) lines.push("📍 العنوان: " + address);
+    if (notes) lines.push("📝 ملحوظات: " + notes);
   }
   cartCheckout.href = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(lines.join("\n"));
   cartCheckout.classList.remove("disabled");
