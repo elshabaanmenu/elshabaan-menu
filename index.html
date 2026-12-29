@@ -558,6 +558,36 @@
     .cat-card,.item-card,.contact-btn,.add-btn,.chip,.toast{transition:none}
     .cart-bar,.cart-panel,.cart-badge.pop{animation:none}
   }
+
+  /* ---------- Entry offer popup ---------- */
+  .offer-popup-overlay{position:fixed;inset:0;z-index:90;background:rgba(4,40,24,.62);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
+  .offer-popup-overlay[hidden]{display:none}
+  .offer-popup{position:relative;width:min(430px,100%);background:linear-gradient(160deg,var(--green-900),var(--green-700));color:#fff;border-radius:26px;padding:30px 24px 24px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.4);animation:popup-in .45s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes popup-in{from{opacity:0;transform:translateY(26px) scale(.94)}to{opacity:1;transform:none}}
+  .offer-popup-close{position:absolute;top:12px;inset-inline-end:12px;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:19px;cursor:pointer}
+  .offer-popup-badge{display:inline-block;background:var(--orange);color:#fff;font-weight:900;border-radius:999px;padding:6px 16px;font-size:14px;animation:badge-wiggle 1.6s ease-in-out infinite}
+  @keyframes badge-wiggle{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) scale(1.05)}}
+  .offer-popup-icons{font-size:52px;margin:16px 0 4px;display:flex;align-items:center;justify-content:center;gap:12px}
+  .offer-popup-icons .plus{font-size:30px;font-weight:900;color:#ffb066}
+  .offer-popup-icons .ic{display:inline-block;animation:ic-bob 1.8s ease-in-out infinite}
+  .offer-popup-icons .ic:last-child{animation-delay:.45s}
+  @keyframes ic-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .offer-popup h2{margin:8px 0 6px;font-size:clamp(21px,5.5vw,27px);font-weight:900;line-height:1.35}
+  .offer-popup p{margin:0;color:#d8efdf;font-weight:700}
+  .offer-popup-price{margin:16px 0 4px;font-size:40px;font-weight:900;color:#ffb066;line-height:1}
+  .offer-popup-price small{font-size:18px}
+  .offer-popup-save{color:#ffe3c2;font-weight:800;font-size:14.5px}
+  .offer-popup-save s{opacity:.75}
+  .offer-popup-action{margin-top:18px;display:flex;justify-content:center}
+  .offer-popup-action .add-btn{background:var(--orange);color:#fff;border:0;border-radius:16px;padding:15px 30px;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 12px 26px rgba(242,116,5,.45);animation:cta-pulse 1.5s ease-in-out infinite}
+  @keyframes cta-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .offer-popup-action .stepper{background:#fff;border-radius:16px;padding:6px}
+  .offer-popup-viewcart{margin-top:12px;width:100%;background:#fff;color:var(--green-900);border:0;border-radius:16px;padding:14px;font-size:17px;font-weight:900;cursor:pointer}
+  .offer-popup-viewcart[hidden]{display:none}
+  .offer-popup-skip{margin-top:14px;background:none;border:0;color:#d8efdf;font-weight:800;font-size:15px;cursor:pointer;text-decoration:underline}
+  .confetti-bit{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:confetti-fall 1.1s ease-out forwards}
+  @keyframes confetti-fall{to{transform:translate(var(--dx),190px) rotate(560deg);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.offer-popup,.offer-popup-badge,.offer-popup-icons .ic,.offer-popup-action .add-btn{animation:none}}
 </style>
 </head>
 <body>
@@ -711,6 +741,21 @@
   <span class="cart-bar-total" id="cartBarTotal"></span>
 </button>
 
+
+<div class="offer-popup-overlay" id="offerPopup" hidden>
+  <div class="offer-popup" role="dialog" aria-modal="true" aria-labelledby="offerPopupTitle">
+    <button type="button" class="offer-popup-close" id="offerPopupClose" aria-label="إغلاق العرض">✕</button>
+    <span class="offer-popup-badge">🎁 عرض الشبعان</span>
+    <div class="offer-popup-icons" aria-hidden="true"><span class="ic">🥙</span><span class="plus">+</span><span class="ic">🍫</span></div>
+    <h2 id="offerPopupTitle">فارم رومي موتزاريلا<br/>+ شيكولاتة رول</h2>
+    <p>الاتنين مع بعض بسعر واحد</p>
+    <div class="offer-popup-price">50 <small>جنيه</small></div>
+    <div class="offer-popup-save">بدل <s>55 جنيه</s> — وفّر 5 جنيه</div>
+    <div class="offer-popup-action item-action" id="offerPopupAction"></div>
+    <button type="button" class="offer-popup-viewcart" id="offerPopupViewCart" hidden>عرض السلة وكمّل طلبك ←</button>
+    <button type="button" class="offer-popup-skip" id="offerPopupSkip">شوف المنيو الأول</button>
+  </div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="cart-overlay" id="cartOverlay" hidden>
@@ -1475,6 +1520,60 @@ if ("IntersectionObserver" in window){
     });
   }, { rootMargin: "-30% 0px -60% 0px" });
   MENU.forEach(function(c){ observer.observe(sectionEls[c.id]); });
+}
+
+/* ---------- Entry offer popup ---------- */
+var offerPopup = document.getElementById("offerPopup");
+var offerPopupAction = document.getElementById("offerPopupAction");
+var offerPopupViewCart = document.getElementById("offerPopupViewCart");
+var popupItem = itemById["offer-farm-chocolate"];
+if (popupItem){
+  popupItem.actions.push(offerPopupAction);
+  renderItemActions(popupItem.id);
+  var popupAddBtn = offerPopupAction.querySelector(".add-btn");
+  if (popupAddBtn) popupAddBtn.textContent = "أضف العرض للسلة 🎁";
+  var syncPopup = function(){
+    offerPopupViewCart.hidden = !(cart[popupItem.id] > 0);
+    var b = offerPopupAction.querySelector(".add-btn");
+    if (b) b.textContent = "أضف العرض للسلة 🎁";
+  };
+  offerPopupAction.addEventListener("click", function(){
+    setTimeout(syncPopup, 0);
+    if (cart[popupItem.id] > 0){
+      var box = offerPopup.querySelector(".offer-popup");
+      var colors = ["#f27405","#ffb066","#ffffff","#7ed492","#ffd166"];
+      for (var i = 0; i < 26; i++){
+        var bit = document.createElement("span");
+        bit.className = "confetti-bit";
+        bit.style.background = colors[i % colors.length];
+        bit.style.left = (12 + Math.random() * 76) + "%";
+        bit.style.top = "34%";
+        bit.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+        box.appendChild(bit);
+        (function(el){ setTimeout(function(){ el.remove(); }, 1200); })(bit);
+      }
+    }
+  });
+  var closePopup = function(){
+    offerPopup.hidden = true;
+    document.body.classList.remove("cart-open");
+  };
+  document.getElementById("offerPopupClose").addEventListener("click", closePopup);
+  document.getElementById("offerPopupSkip").addEventListener("click", closePopup);
+  offerPopup.addEventListener("click", function(e){ if (e.target === offerPopup) closePopup(); });
+  document.addEventListener("keydown", function(e){
+    if (!offerPopup.hidden && e.key === "Escape") closePopup();
+  });
+  offerPopupViewCart.addEventListener("click", function(){
+    closePopup();
+    openCart();
+  });
+  setTimeout(function(){
+    offerPopup.hidden = false;
+    document.body.classList.add("cart-open");
+    syncPopup();
+    document.getElementById("offerPopupClose").focus();
+  }, 650);
 }
 </script>
 </body>
