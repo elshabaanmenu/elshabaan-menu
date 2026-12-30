@@ -837,6 +837,8 @@
       <form class="cart-block cart-form" id="cartForm">
         <label for="custName">الاسم <span>(اختياري)</span></label>
         <input id="custName" type="text" autocomplete="name" placeholder="اسمك" />
+        <label for="custPhone">رقم الموبايل <span id="phoneHint">(مطلوب للتوصيل — ده رقمك عندنا للأختام والجوائز)</span></label>
+        <input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" />
         <label for="custAddress">عنوان التوصيل <span>(اختياري)</span></label>
         <input id="custAddress" type="text" autocomplete="street-address" placeholder="الشارع ورقم العمارة والدور" />
         <label for="custNotes">ملاحظات على الطلب <span>(اختياري)</span></label>
@@ -1220,6 +1222,8 @@ var sumGrand = document.getElementById("sumGrand");
 var cartCheckout = document.getElementById("cartCheckout");
 var custName = document.getElementById("custName");
 var custAddress = document.getElementById("custAddress");
+var custPhone = document.getElementById("custPhone");
+try { custPhone.value = localStorage.getItem("elshabaan-phone") || ""; } catch(e){}
 var custNotes = document.getElementById("custNotes");
 var toast = document.getElementById("toast");
 var toastTimer = null;
@@ -1349,9 +1353,11 @@ function updateCheckoutLink(){
   var name = custName.value.trim();
   var address = custAddress.value.trim();
   var notes = custNotes.value.trim();
-  if (name || address || notes){
+  var phone = custPhone.value.trim();
+  if (name || address || notes || phone){
     lines.push(sep);
     if (name) lines.push("👤 الاسم: " + name);
+    if (phone) lines.push("📱 رقم الموبايل: " + phone);
     if (address) lines.push("📍 العنوان: " + address);
     if (notes) lines.push("📝 ملحوظات: " + notes);
   }
@@ -1498,12 +1504,21 @@ Array.prototype.forEach.call(document.querySelectorAll("input[name='deliveryArea
   });
 });
 
-[custName, custAddress, custNotes].forEach(function(field){
+[custName, custAddress, custNotes, custPhone].forEach(function(field){
   field.addEventListener("input", updateCheckoutLink);
 });
 cartForm.addEventListener("submit", function(e){ e.preventDefault(); });
 cartCheckout.addEventListener("click", function(e){
   if (cartTotals().count === 0){ e.preventDefault(); return; }
+  var phoneVal = custPhone.value.replace(/[^0-9]/g, "");
+  if (phoneVal.length < 10){
+    e.preventDefault();
+    custPhone.focus();
+    custPhone.style.borderColor = "#d32f2f";
+    showToast("اكتب رقم موبايلك عشان الأوردر يتبعت 📱");
+    return;
+  }
+  try { localStorage.setItem("elshabaan-phone", custPhone.value.trim()); } catch(err){}
   /* order sent: roulette resets for the next order */
   setTimeout(function(){
     /* stamp card: one stamp per day, reward resets the card */
