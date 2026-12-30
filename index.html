@@ -832,7 +832,7 @@
         <p class="stamp-title">🎫 كارت أختام الشبعان</p>
         <p class="stamp-sub" id="stampSub"></p>
         <div class="stamp-row" id="stampRow"></div>
-        <div class="stamp-reward" id="stampReward" hidden>🎉 كملت 5 أختام! ليك ساندوتش فول هدية مع الأوردر ده</div>
+        <div class="stamp-reward" id="stampReward" hidden>🎉 كملت 5 أختام! ليك ساندوتش حلاوة قشطة هدية مع الأوردر ده</div>
       </div>
       <form class="cart-block cart-form" id="cartForm">
         <label for="custName">الاسم <span>(اختياري)</span></label>
@@ -1342,7 +1342,7 @@ function updateCheckoutLink(){
   var stampsNow = getStamps();
   lines.push(sep);
   if (stampsNow >= STAMP_GOAL){
-    lines.push("🎫 مكافأة الأختام: ساندوتش فول هدية 🎉");
+    lines.push("🎫 مكافأة الأختام: ساندوتش حلاوة قشطة هدية 🎉");
   } else {
     lines.push("🎫 أختام الشبعان: " + (stampsNow + 1) + " من " + STAMP_GOAL + " بعد الأوردر ده");
   }
@@ -1416,7 +1416,7 @@ function renderCart(popBadge){
     document.getElementById("stampReward").hidden = !(stamps >= STAMP_GOAL);
     document.getElementById("stampSub").textContent = stamps >= STAMP_GOAL
       ? "مبروك! الهدية هتتبعت مع طلبك"
-      : "كل أوردر بختم، وبعد 5 أختام ليك ساندوتش فول هدية — فاضلك " + (STAMP_GOAL - stamps) + " أوردر";
+      : "كل أوردر بختم، وبعد 5 أختام ليك ساندوتش حلاوة قشطة هدية — فاضلك " + (STAMP_GOAL - stamps) + " أوردر";
   }
 
   cartItemsEl.innerHTML = "";
@@ -1713,7 +1713,7 @@ if (popupItem){
     { type:"discount5", label:"خصم 5 جنيه", short:"خصم 5" },
     { type:"none", label:"حظ أوفر المرة الجاية", short:"حظ أوفر", dark:true },
     { type:"points", label:"50 نقطة", short:"50 نقطة" },
-    { type:"sandwich", label:"ساندوتش فول هدية", short:"ساندوتش هدية" },
+    { type:"sandwich", label:"ساندوتش حلاوة قشطة هدية", short:"ساندوتش هدية" },
     { type:"discount10", label:"خصم 10 جنيه", short:"خصم 10", dark:true },
     { type:"none", label:"حظ أوفر المرة الجاية", short:"حظ أوفر" },
     { type:"discount5", label:"خصم 5 جنيه", short:"خصم 5" }
