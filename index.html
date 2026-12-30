@@ -1459,6 +1459,7 @@ var SUPABASE_KEY = "sb_publishable_bLR551BmBkBtGrHR_NJjhw_oEt4-rMh";
 function sendOrderToAdmin(){
   try {
     var t = cartTotals();
+    if (!t.count) return;
     var order = {
       customer_name: custName.value.trim() || null,
       phone: null,
