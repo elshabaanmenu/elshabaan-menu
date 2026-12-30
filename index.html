@@ -1508,6 +1508,41 @@ Array.prototype.forEach.call(document.querySelectorAll("input[name='deliveryArea
   field.addEventListener("input", updateCheckoutLink);
 });
 cartForm.addEventListener("submit", function(e){ e.preventDefault(); });
+
+var SUPABASE_URL = "https://pmofttlpfoyllvsumedd.supabase.co";
+var SUPABASE_KEY = "sb_publishable_bLR551BmBkBtGrHR_NJjhw_oEt4-rMh";
+function sendOrderToAdmin(){
+  try {
+    var t = cartTotals();
+    var order = {
+      customer_name: custName.value.trim() || null,
+      phone: custPhone.value.trim(),
+      address: custAddress.value.trim() || null,
+      notes: custNotes.value.trim() || null,
+      items: t.entries.map(function(e){ return {name:e.item.name, qty:e.qty, price:e.item.price, line:e.line}; }),
+      subtotal: t.subtotal,
+      delivery_fee: deliveryArea === "inside" ? t.fee : 0,
+      discount: t.discount || 0,
+      total: t.grand,
+      prize_label: t.prizeActive ? roulettePrize.label : null,
+      prize_code: t.prizeActive ? roulettePrize.code : null,
+      stamps: Math.min(getStamps() + 1, STAMP_GOAL),
+      status: "new"
+    };
+    fetch(SUPABASE_URL + "/rest/v1/orders", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "return=minimal"
+      },
+      body: JSON.stringify(order)
+    }).catch(function(){});
+  } catch(e){}
+}
+
 cartCheckout.addEventListener("click", function(e){
   if (cartTotals().count === 0){ e.preventDefault(); return; }
   var phoneVal = custPhone.value.replace(/[^0-9]/g, "");
@@ -1519,6 +1554,7 @@ cartCheckout.addEventListener("click", function(e){
     return;
   }
   try { localStorage.setItem("elshabaan-phone", custPhone.value.trim()); } catch(err){}
+  sendOrderToAdmin();
   /* order sent: roulette resets for the next order */
   setTimeout(function(){
     /* stamp card: one stamp per day, reward resets the card */
