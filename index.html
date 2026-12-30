@@ -605,6 +605,16 @@
   .roulette-result{margin-top:14px;font-weight:900;font-size:17px;color:var(--green-900)}
   .roulette-result[hidden]{display:none}
   .roulette-code{display:inline-block;margin-top:6px;background:var(--green-900);color:#fff;border-radius:10px;padding:5px 16px;letter-spacing:1px}
+
+  /* ---------- Stamp card ---------- */
+  .stamp-block{text-align:center;background:#fff;border:2px solid var(--green-700);border-radius:20px;padding:16px 14px}
+  .stamp-block[hidden]{display:none}
+  .stamp-title{font-weight:900;font-size:18px;color:var(--green-900);margin:0 0 4px}
+  .stamp-sub{color:var(--muted);font-weight:700;font-size:14px;margin:0 0 12px}
+  .stamp-row{display:flex;justify-content:center;gap:10px}
+  .stamp-dot{width:46px;height:46px;border-radius:50%;border:2px dashed #b9c9bc;display:flex;align-items:center;justify-content:center;font-size:22px;background:#f4f8f4;filter:grayscale(1);opacity:.45}
+  .stamp-dot.filled{border:2px solid var(--orange);background:#fff3df;filter:none;opacity:1;transform:rotate(-8deg)}
+  .stamp-reward{margin-top:12px;font-weight:900;color:var(--orange-dark)}
 </style>
 </head>
 <body>
@@ -817,6 +827,13 @@
         <button type="button" class="roulette-spin" id="rouletteSpin">لف الروليت 🎡</button>
         <div class="roulette-result" id="rouletteResult" hidden></div>
       </div>
+      
+      <div class="cart-block stamp-block" id="stampBlock" hidden>
+        <p class="stamp-title">🎫 كارت أختام الشبعان</p>
+        <p class="stamp-sub" id="stampSub"></p>
+        <div class="stamp-row" id="stampRow"></div>
+        <div class="stamp-reward" id="stampReward" hidden>🎉 كملت 5 أختام! ليك ساندوتش فول هدية مع الأوردر ده</div>
+      </div>
       <form class="cart-block cart-form" id="cartForm">
         <label for="custName">الاسم <span>(اختياري)</span></label>
         <input id="custName" type="text" autocomplete="name" placeholder="اسمك" />
@@ -922,6 +939,14 @@ var cart = {};
 var deliveryArea = "inside";
 var ROULETTE_MIN = 70;
 var roulettePrize = null; /* {type,label,code} */
+var STAMP_GOAL = 5;
+function getStamps(){
+  try { return Math.min(STAMP_GOAL, parseInt(localStorage.getItem("elshabaan-stamps") || "0", 10) || 0); }
+  catch(e){ return 0; }
+}
+function setStamps(n){
+  try { localStorage.setItem("elshabaan-stamps", String(n)); } catch(e){}
+}
 var itemById = {};
 var itemByName = {};
 var itemEls = [];
@@ -1314,6 +1339,13 @@ function updateCheckoutLink(){
     lines.push("🎡 جائزة الروليت: " + roulettePrize.label);
     lines.push("كود الجائزة: " + roulettePrize.code);
   }
+  var stampsNow = getStamps();
+  lines.push(sep);
+  if (stampsNow >= STAMP_GOAL){
+    lines.push("🎫 مكافأة الأختام: ساندوتش فول هدية 🎉");
+  } else {
+    lines.push("🎫 أختام الشبعان: " + (stampsNow + 1) + " من " + STAMP_GOAL + " بعد الأوردر ده");
+  }
   var name = custName.value.trim();
   var address = custAddress.value.trim();
   var notes = custNotes.value.trim();
@@ -1369,6 +1401,23 @@ function renderCart(popBadge){
   if (t.discount > 0) document.getElementById("sumDiscount").textContent = "-" + t.discount + " جنيه";
   var rBlock = document.getElementById("rouletteBlock");
   if (rBlock) rBlock.hidden = !(t.subtotal >= ROULETTE_MIN);
+  var sBlock = document.getElementById("stampBlock");
+  if (sBlock){
+    sBlock.hidden = !(t.count > 0);
+    var stamps = getStamps();
+    var row = document.getElementById("stampRow");
+    row.innerHTML = "";
+    for (var si = 0; si < STAMP_GOAL; si++){
+      var dot = document.createElement("span");
+      dot.className = "stamp-dot" + (si < stamps ? " filled" : "");
+      dot.textContent = "🥙";
+      row.appendChild(dot);
+    }
+    document.getElementById("stampReward").hidden = !(stamps >= STAMP_GOAL);
+    document.getElementById("stampSub").textContent = stamps >= STAMP_GOAL
+      ? "مبروك! الهدية هتتبعت مع طلبك"
+      : "كل أوردر بختم، وبعد 5 أختام ليك ساندوتش فول هدية — فاضلك " + (STAMP_GOAL - stamps) + " أوردر";
+  }
 
   cartItemsEl.innerHTML = "";
   t.entries.forEach(function(e){
@@ -1457,6 +1506,16 @@ cartCheckout.addEventListener("click", function(e){
   if (cartTotals().count === 0){ e.preventDefault(); return; }
   /* order sent: roulette resets for the next order */
   setTimeout(function(){
+    /* stamp card: one stamp per day, reward resets the card */
+    var today = new Date().toDateString();
+    var lastStamp = null;
+    try { lastStamp = localStorage.getItem("elshabaan-last-stamp"); } catch(err){}
+    if (getStamps() >= STAMP_GOAL){
+      setStamps(0);
+    } else if (lastStamp !== today){
+      setStamps(getStamps() + 1);
+      try { localStorage.setItem("elshabaan-last-stamp", today); } catch(err){}
+    }
     roulettePrize = null;
     try { localStorage.removeItem("elshabaan-roulette-prize"); } catch(err){}
     var rBtn = document.getElementById("rouletteSpin");
