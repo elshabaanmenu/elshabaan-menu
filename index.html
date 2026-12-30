@@ -814,30 +814,12 @@
           </label>
         </div>
       </div>
-
-      
-      <div class="cart-block roulette-block" id="rouletteBlock" hidden>
-        <p class="roulette-title">🎡 روليت الشبعان</p>
-        <p class="roulette-sub" id="rouletteSub">طلبك عدى 70 جنيه! لف الروليت واكسب جائزة مع طلبك</p>
-        <div class="roulette-wrap">
-          <div class="roulette-pointer">▼</div>
-          <div class="roulette-wheel" id="rouletteWheel"></div>
-          <div class="roulette-hub">🎁</div>
-        </div>
-        <button type="button" class="roulette-spin" id="rouletteSpin">لف الروليت 🎡</button>
-        <div class="roulette-result" id="rouletteResult" hidden></div>
-      </div>
-      
-      <div class="cart-block stamp-block" id="stampBlock" hidden>
-        <p class="stamp-title">🎫 كارت أختام الشبعان</p>
-        <p class="stamp-sub" id="stampSub"></p>
-        <div class="stamp-row" id="stampRow"></div>
         <div class="stamp-reward" id="stampReward" hidden>🎉 كملت 5 أختام! ليك ساندوتش حلاوة قشطة هدية مع الأوردر ده</div>
       </div>
       <form class="cart-block cart-form" id="cartForm">
         <label for="custName">الاسم <span>(اختياري)</span></label>
         <input id="custName" type="text" autocomplete="name" placeholder="اسمك" />
-        <label for="custPhone">رقم الموبايل <span id="phoneHint">(مطلوب للتوصيل — ده رقمك عندنا للأختام والجوائز)</span></label>
+        <label for="custPhone">رقم الموبايل <span id="phoneHint">(مطلوب للتوصيل)</span></label>
         <input id="custPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" />
         <label for="custAddress">عنوان التوصيل <span>(اختياري)</span></label>
         <input id="custAddress" type="text" autocomplete="street-address" placeholder="الشارع ورقم العمارة والدور" />
@@ -1343,13 +1325,6 @@ function updateCheckoutLink(){
     lines.push("🎡 جائزة الروليت: " + roulettePrize.label);
     lines.push("كود الجائزة: " + roulettePrize.code);
   }
-  var stampsNow = getStamps();
-  lines.push(sep);
-  if (stampsNow >= STAMP_GOAL){
-    lines.push("🎫 مكافأة الأختام: ساندوتش حلاوة قشطة هدية 🎉");
-  } else {
-    lines.push("🎫 أختام الشبعان: " + (stampsNow + 1) + " من " + STAMP_GOAL + " بعد الأوردر ده");
-  }
   var name = custName.value.trim();
   var address = custAddress.value.trim();
   var notes = custNotes.value.trim();
@@ -1526,7 +1501,7 @@ function sendOrderToAdmin(){
       total: t.grand,
       prize_label: t.prizeActive ? roulettePrize.label : null,
       prize_code: t.prizeActive ? roulettePrize.code : null,
-      stamps: Math.min(getStamps() + 1, STAMP_GOAL),
+      stamps: null,
       status: "new"
     };
     fetch(SUPABASE_URL + "/rest/v1/orders", {
